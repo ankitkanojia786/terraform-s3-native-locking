@@ -1,0 +1,47 @@
+# Example Terraform Variables Configuration
+# Copy this file to terraform.tfvars and customize values
+
+# Basic Configuration
+region       = "us-east-1"
+project_name = "s3-native-test"
+environment  = "dev"
+
+# S3 Configuration
+bucket_name = "ankit-demo-terraform-bucket-unique-12345"
+
+# Database Configuration (for RDS testing)
+db_name     = "testdb"
+db_username = "admin"
+db_password = "SecurePassword123!"  # Change this!
+
+# Feature Flags
+enable_rds     = true
+instance_count = 2
+
+# Testing Scenarios Configuration
+# Uncomment and modify for different test scenarios:
+
+# For staging environment testing:
+# environment = "staging"
+# project_name = "s3-native-staging"
+
+# For production simulation:
+# environment = "prod"
+# project_name = "s3-native-prod"
+# enable_rds = true
+# instance_count = 5
+
+# For performance testing (large infrastructure):
+# instance_count = 10
+# enable_rds = true
+
+# For minimal testing (cost optimization):
+# enable_rds = false
+# instance_count = 1
+
+# GitHub Configuration for CodePipeline
+# REQUIRED: Set your GitHub personal access token
+github_owner  = "ankitkanojia786"
+github_repo   = "terraform-s3-native-locking"
+github_branch = "main"
+github_token  = "ghp_your_personal_access_token_here"  # Get from GitHub Settings > Developer settings > Personal access tokens

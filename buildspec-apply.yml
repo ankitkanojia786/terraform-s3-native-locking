@@ -1,0 +1,41 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.9
+    commands:
+      - echo "Installing Terraform v1.10..."
+      - wget https://releases.hashicorp.com/terraform/1.10.0/terraform_1.10.0_linux_amd64.zip
+      - unzip terraform_1.10.0_linux_amd64.zip
+      - mv terraform /usr/local/bin/
+      - terraform --version
+      
+  pre_build:
+    commands:
+      - echo "Initializing Terraform for apply phase..."
+      - terraform init
+      - echo "Checking for .tflock file before apply..."
+      - aws s3 ls s3://ankit-my-terraform-state-bucket/ --recursive | grep .tflock || echo "No existing lock file found"
+      
+  build:
+    commands:
+      - echo "Applying Terraform changes with S3 native locking..."
+      - echo "Lock should be created during apply operation..."
+      - terraform apply -auto-approve tfplan
+      - echo "Apply completed successfully"
+      
+  post_build:
+    commands:
+      - echo "Infrastructure deployment completed"
+      - terraform output -json > terraform-outputs.json
+      - echo "Verifying lock cleanup after apply..."
+      - aws s3 ls s3://ankit-my-terraform-state-bucket/ --recursive | grep .tflock || echo "Lock file cleaned up successfully"
+      - echo "Deployment summary:"
+      - terraform output infrastructure_summary
+      
+artifacts:
+  files:
+    - terraform-outputs.json
+    - '**/*'
+  name: terraform-apply-artifacts
